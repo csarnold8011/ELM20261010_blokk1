@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beadandó: Egy termék útja (Ellátásilánc menedzsment alapjai)</title>
+<title>Beadandó: Ellátási folyamatok a saját világomban (Ellátásilánc menedzsment alapjai)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,8 +82,8 @@ label small{font-weight:400;color:var(--muted)}
 <body>
 <header class="top"><div class="topin"><b>Ellátásilánc menedzsment alapjai</b><small>Beadandó feladat</small></div></header>
 <main>
-  <h1>Egy termék útja, és amit ebből gondolok</h1>
-  <p class="lead">Nem számolási feladat, és nincs „jó végeredmény”. Egy általad jól ismert termék ellátási láncát gondolod végig a kurzus eszközeivel, és leírod, mit gondolsz róla és miért.</p>
+  <h1>Ellátási folyamatok a saját világomban</h1>
+  <p class="lead">Nem számolási feladat, és nincs „jó végeredmény”. A munkádhoz vagy a hobbidhoz kapcsolódó ellátási folyamatokat gondolod végig a kurzus eszközeivel (lánc, készlet, szállítás, beszerzés, ingadozás), és leírod, mit gondolsz róluk és miért.</p>
 
   <div id="uzenet"></div>
 
@@ -92,7 +92,7 @@ label small{font-weight:400;color:var(--muted)}
     <ul>
       <li><b>Terjedelem:</b> összesen kb. 600 és 900 szó között, a „Mit gondolok?” részek számítanak a legtöbbet.</li>
       <li><b>Határidő:</b> <span id="hatarido">az oktató közli</span></li>
-      <li><b>Ahol nem tudsz valamit,</b> becsülj, és írd oda, hogy becslés. Ez nem hiba.</li>
+      <li><b>Ahol nem tudsz valamit,</b> becsülj, és írd oda, hogy becslés. Ez nem hiba. Üzleti titkot és személyes adatot ne írj, a cégnevet nyugodtan hagyd el („egy helyi kisbolt”).</li>
       <li><b>MI használata:</b> segíthet az ötletelésben, de a „Mit gondolok?” részeket a saját szavaiddal, a saját véleményeddel írd.</li>
       <li><b>Mentés:</b> amit írsz, az automatikusan megmarad ezen az eszközön, így nyugodtan abbahagyhatod és folytathatod. Beadás után is módosíthatsz, a legutolsó beadott változat számít.</li>
     </ul>
@@ -107,18 +107,21 @@ label small{font-weight:400;color:var(--muted)}
   </section>
 
   <section class="card" id="r0">
-    <h2>0. Válassz egy terméket</h2>
-    <p class="ref">Olyat, amit ismersz: amit rendszeresen veszel, amit a családod előállít, vagy ami a környéken készül (tejtermék, kenyér, helyi bor, piaci zöldség, kávé). Ne legyen túl összetett (autó, telefon).</p>
+    <h2>0. Válaszd ki a területet</h2>
+    <p class="ref">Olyat válassz, amit jól ismersz: a munkahelyedet vagy annak egy részét (üzlet, műhely, iroda, gazdaság, konyha, raktár), vagy egy hobbit (horgászat, kerékpározás, kertészkedés, főzés, fotózás, modellezés, sport, játék). Nem kell, hogy „logisztikai” terület legyen, az ellátási folyamat mindenhol megvan.</p>
     <div class="grid">
-      <div><label for="termek">A termék</label><input id="termek" placeholder="pl. házi tej a helyi boltból"></div>
-      <div><label for="termekIndok">Miért ezt választottad? <small>(egy mondat)</small></label><input id="termekIndok"></div>
+      <div><label for="kontextus">Honnan választasz?</label>
+        <select id="kontextus"><option value="">Válassz</option><option>munkahely</option><option>hobbi</option><option>családi gazdaság vagy vállalkozás</option><option>egyéb</option></select></div>
+      <div><label for="termek">Melyik terület? <small>(rövid név)</small></label><input id="termek" placeholder="pl. a kávézó, ahol dolgozom / a horgászat"></div>
     </div>
+    <label for="termekIndok">Melyik folyamatot gondolod végig? <small>(egy mondat, pl. „a kávé és a tej útja a pulthoz”, „a horgászfelszerelés beszerzése és karbantartása”)</small></label>
+    <input id="termekIndok">
   </section>
 
   <section class="card" id="r1">
-    <h2>1. A lánc térképe</h2>
+    <h2>1. A folyamat térképe</h2>
     <p class="ref">1. blokk: Gyakorló térképező, Három lánc</p>
-    <p>Add meg a termék útját a nyersanyagtól a fogyasztóig, szereplőről szereplőre. Ahol nem vagy biztos a szereplőben, jelöld meg a kérdőjellel.</p>
+    <p>Rajzold fel, honnan érkezik hozzád (vagy a munkahelyedhez) az, amire szükséged van, és hová megy tovább. Szereplő lehet beszállító, raktár, bolt, webshop, futár, kolléga, vevő, felhasználó, és te magad is. Ahol nem vagy biztos, jelöld a kérdőjellel.</p>
     <div class="lanc" id="lanc"></div>
     <div class="noprint" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem">
       <button id="lancUj">+ Szereplő hozzáadása</button>
@@ -128,14 +131,14 @@ label small{font-weight:400;color:var(--muted)}
     <label for="aramlasok">Anyag-, információ- és pénzáramlás <small>(2-3 mondat: mi mozog, milyen irányban?)</small></label>
     <textarea id="aramlasok" data-min="25"></textarea><div class="cnt" data-for="aramlasok"></div>
     <div class="mit">Mit gondolok?</div>
-    <p class="hint">Hol a legbizonytalanabb a térképed, és miért? Szerinted a szereplők közül ki tud a legtöbbet a végső vevő igényeiről?</p>
+    <p class="hint">Hol a legbizonytalanabb a térképed, és miért? Mit nem tudsz arról, honnan érkezik az, amit használsz? Szerinted ki tud a legtöbbet az egész folyamatról?</p>
     <textarea id="t1" data-min="40"></textarea><div class="cnt" data-for="t1"></div>
   </section>
 
   <section class="card" id="r2">
-    <h2>2. Hol áll készlet, és miért?</h2>
+    <h2>2. Mit tartok készleten, és miért?</h2>
     <p class="ref">2. blokk, II/03 Készletek</p>
-    <p>Jelöld meg, hol található készlet a láncban (legalább három helyen).</p>
+    <p>Jelöld meg, hol van készlet a folyamatban (alapanyag, alkatrész, áru, eszköz, fogyóeszköz; akár a spájzod, a szerszámos szekrényed vagy a munkahelyi raktár). Legalább három helyen.</p>
     <div class="checks" id="kHelyek"></div>
     <div class="grid">
       <div><label for="kValasztott">Válassz ki egyet, és beszélj róla</label><select id="kValasztott"></select></div>
@@ -145,10 +148,10 @@ label small{font-weight:400;color:var(--muted)}
     <label for="kMiert">Miért van ott? Mi a puffer célja, és milyen költséget jelent a tartása? <small>(szezonalitás, bizonytalanság, méretgazdaságosság, távolság; hely, hűtés, eltarthatóság, lekötött pénz)</small></label>
     <textarea id="kMiert" data-min="30"></textarea><div class="cnt" data-for="kMiert"></div>
     <div class="mit">Mit gondolok?</div>
-    <p class="hint">Mi történne, ha ott feleannyi készlet lenne? És ha kétszer annyi? Ha a boltban az ABC és az XYZ szempontja szerint besorolnád a terméket, hova tennéd, és mit jelentene ez a készletezésére?</p>
+    <p class="hint">Mi történne, ha ott feleannyi készlet lenne? És ha kétszer annyi? Mi az, amiből sosem szabad kifogyni, és mi az, ami feleslegesen áll? Ha a készletedet ABC (érték) és XYZ (kiszámíthatóság) szerint besorolnád, mi hova kerülne?</p>
     <textarea id="t2" data-min="40"></textarea><div class="cnt" data-for="t2"></div>
     <details class="eoq">
-      <summary><b>Nem kötelező ráadás:</b> EOQ-számítás becsült adatokkal</summary>
+      <summary><b>Nem kötelező ráadás:</b> EOQ-számítás becsült adatokkal (egy gyakran vásárolt dologra)</summary>
       <div class="grid3">
         <div><label for="eD">Éves kereslet (db)</label><input id="eD" type="number" min="0" step="any"></div>
         <div><label for="eS">Egy rendelés költsége (Ft)</label><input id="eS" type="number" min="0" step="any"></div>
@@ -161,28 +164,28 @@ label small{font-weight:400;color:var(--muted)}
   </section>
 
   <section class="card" id="r3">
-    <h2>3. Egy szállítási szakasz</h2>
+    <h2>3. Hogyan jut el hozzám, ami kell?</h2>
     <p class="ref">II/04 Áruszállítás</p>
     <div class="grid">
       <div><label for="szakasz">Melyik szakaszt választod?</label><select id="szakasz"></select></div>
       <div><label for="mod">Hogyan szállítják?</label>
-        <select id="mod"><option value="">Válassz</option><option>közúti</option><option>vasúti</option><option>vízi</option><option>légi</option><option>csővezetékes</option><option>kombinált</option><option>nem tudom, becslés: közúti</option></select></div>
+        <select id="mod"><option value="">Válassz</option><option>közúti</option><option>vasúti</option><option>vízi</option><option>légi</option><option>csővezetékes</option><option>kombinált</option><option>személyes (gyalog, kerékpár, saját autó)</option><option>futár / csomagküldés</option></select></div>
     </div>
     <label>Mi a legfontosabb szempont ezen a szakaszon?</label>
     <div class="checks" id="szSzempont"></div>
     <div class="grid">
       <div><label for="alt">Melyik másik móddal lehetne megoldani?</label>
-        <select id="alt"><option value="">Válassz</option><option>közúti</option><option>vasúti</option><option>vízi</option><option>légi</option><option>kombinált</option></select></div>
+        <select id="alt"><option value="">Válassz</option><option>közúti</option><option>vasúti</option><option>vízi</option><option>légi</option><option>kombinált</option><option>személyes (gyalog, kerékpár, saját autó)</option><option>futár / csomagküldés</option></select></div>
     </div>
     <div class="mit">Mit gondolok?</div>
-    <p class="hint">Mit nyerne és mit veszítene a lánc a másik móddal? Mi történne, ha ez a szakasz egy hétre kiesne (aszály, sztrájk, útlezárás)?</p>
+    <p class="hint">Mit nyerne és mit veszítene a folyamat a másik móddal? Mi történne, ha ez a szakasz egy hétre kiesne (hiány, sztrájk, útlezárás, szezon)?</p>
     <textarea id="t3" data-min="40"></textarea><div class="cnt" data-for="t3"></div>
   </section>
 
   <section class="card" id="r4">
-    <h2>4. Mit vesznek a szereplők, és mennyire kockázatos?</h2>
+    <h2>4. Mit szerzek be, és mennyire kockázatos?</h2>
     <p class="ref">II/05 Beszerzés, TCO, Kraljic-mátrix</p>
-    <p>Válassz két dolgot, amit a lánc valamelyik szereplője beszerez, és sorold be a Kraljic-mátrixba. Indokold a költséghatás és az ellátási kockázat szerint.</p>
+    <p>Válassz két dolgot, amit te vagy a munkahelyed (a folyamat valamelyik szereplője) beszerez: alapanyagot, alkatrészt, eszközt vagy szolgáltatást. Sorold be őket a Kraljic-mátrixba, és indokold a költséghatás és az ellátási kockázat szerint.</p>
     <div id="besz"></div>
     <div class="mit">Mit gondolok?</div>
     <p class="hint">Az egyik beszerzett tételnél mi lehet az a „rejtett költség”, amit a vételár nem mutat, de a teljes birtoklási költségben (TCO) benne van?</p>
@@ -190,17 +193,17 @@ label small{font-weight:400;color:var(--muted)}
   </section>
 
   <section class="card" id="r5">
-    <h2>5. Mi történik, ha hirtelen megugrik a kereslet?</h2>
+    <h2>5. Mi történik, ha hirtelen megugrik az igény, vagy kiesik valami?</h2>
     <p class="ref">3. blokk: Sörjáték, bullwhip-hatás</p>
-    <p>Képzeld el, hogy egy hétre hirtelen megnő a termék iránti kereslet (ünnep, hír, időjárás, akció). Kövesd végig a láncon visszafelé, mi történik.</p>
+    <p>Képzelj el egy zavart: egy hétre hirtelen sokkal nagyobb az igény (szezon, ünnep, rendezvény, akció), vagy kiesik egy beszállító. Kövesd végig, mi történik a folyamatban.</p>
     <div class="mit">Mit gondolok?</div>
-    <p class="hint">Ki érzi meg először és ki utoljára? Ki fog túlrendelni, és miért? Mit tapasztaltál a sörjátékban, ami itt is előfordulhat? Mit tehetne a lánc, hogy kisebb legyen a hullámzás?</p>
+    <p class="hint">Ki érzi meg először és ki utoljára? Ki fog túlrendelni vagy felhalmozni, és miért? Mit tapasztaltál a sörjátékban, ami itt is előfordulhat? Mit tehetne a folyamat, hogy kisebb legyen a hullámzás (információmegosztás, tervezés)?</p>
     <textarea id="t5" data-min="50"></textarea><div class="cnt" data-for="t5"></div>
   </section>
 
   <section class="card" id="r6">
     <h2>6. Záró gondolat</h2>
-    <p class="hint">Ha a láncban egyetlen dolgot megváltoztathatnál, mi lenne az, és miért éppen az? Mit látsz másképp egy termék útjáról, mint a kurzus előtt? (5-6 mondat)</p>
+    <p class="hint">Ha a folyamatban egyetlen dolgot megváltoztathatnál, mi lenne az, és miért éppen az? Mit látsz másképp a saját világod ellátási folyamatairól, mint a kurzus előtt? (5-6 mondat)</p>
     <textarea id="t6" data-min="50"></textarea><div class="cnt" data-for="t6"></div>
   </section>
 
@@ -242,12 +245,12 @@ var KULCS = 'elm-beadando-' + ALK;
 if (CONFIG.hatarido) $('hatarido').textContent = CONFIG.hatarido;
 
 var KRALJIC = ['Tőkeáttételes (nagy költséghatás, kicsi kockázat)', 'Stratégiai (nagy költséghatás, nagy kockázat)', 'Rutin (kis költséghatás, kicsi kockázat)', 'Szűk keresztmetszet (kis költséghatás, nagy kockázat)'];
-var SZEMPONTOK = ['gyorsaság', 'költség', 'rugalmasság', 'kibocsátás', 'az áru jellege (romlandó, ömlesztett, törékeny)'];
-var SABLON = ['Termelő / gazdaság', 'Feldolgozó', 'Nagykereskedő / logisztikai központ', 'Bolt', 'Fogyasztó (én)'];
+var SZEMPONTOK = ['gyorsaság', 'költség', 'rugalmasság', 'kibocsátás', 'az áru jellege (romlandó, törékeny, nehéz)'];
+var SABLON = ['Beszállító', 'Raktár / készlet', 'Én / a munkahelyem', 'Vevő / felhasználó'];
 
 /* ===== állapot ===== */
 function ures() {
-  return { nev: '', neptun: '', termek: '', termekIndok: '', lanc: [{ nev: '', bizt: false }, { nev: '', bizt: false }, { nev: '', bizt: false }],
+  return { nev: '', neptun: '', kontextus: '', termek: '', termekIndok: '', lanc: [{ nev: '', bizt: false }, { nev: '', bizt: false }, { nev: '', bizt: false }],
     aramlasok: '', t1: '', kHelyek: [], kValasztott: '', kFajta: '', kMiert: '', t2: '', eD: '', eS: '', eH: '', eMegj: '',
     szakasz: '', mod: '', szSzempont: [], alt: '', t3: '',
     besz: [{ ki: '', mit: '', kraljic: '', indok: '' }, { ki: '', mit: '', kraljic: '', indok: '' }], tco: '', t5: '', t6: '', beadas: null };
@@ -258,7 +261,7 @@ var mentT = null;
 function nevek() { return D.lanc.map(function (x) { return (x.nev || '').trim(); }).filter(Boolean); }
 
 /* ===== egyszerű mezők ===== */
-var SIMPLE = ['nev', 'neptun', 'termek', 'termekIndok', 'aramlasok', 't1', 'kFajta', 'kMiert', 't2', 'eD', 'eS', 'eH', 'eMegj', 'mod', 'alt', 't3', 'tco', 't5', 't6'];
+var SIMPLE = ['nev', 'neptun', 'kontextus', 'termek', 'termekIndok', 'aramlasok', 't1', 'kFajta', 'kMiert', 't2', 'eD', 'eS', 'eH', 'eMegj', 'mod', 'alt', 't3', 'tco', 't5', 't6'];
 SIMPLE.forEach(function (id) {
   var e = $(id); e.value = D[id] || '';
   e.addEventListener('input', function () {
@@ -275,7 +278,7 @@ function lancRajz() {
   D.lanc.forEach(function (x, i) {
     var r = el('div', 'lsor');
     r.appendChild(el('span', 'n', String(i + 1)));
-    var inp = el('input'); inp.value = x.nev; inp.placeholder = i === 0 ? 'pl. tejtermelő gazdaság' : 'szereplő'; inp.setAttribute('aria-label', (i + 1) + '. szereplő');
+    var inp = el('input'); inp.value = x.nev; inp.placeholder = i === 0 ? 'pl. beszállító' : 'szereplő'; inp.setAttribute('aria-label', (i + 1) + '. szereplő');
     inp.oninput = function () { x.nev = inp.value; elonezet(); szereploFrissit(); valtozas(); };
     r.appendChild(inp);
     var l = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!x.bizt;
@@ -366,7 +369,7 @@ function beszKiFrissit(s, k) {
     var card = el('div', 'beszcard'); card.appendChild(el('h3', null, (k + 1) + '. beszerzett tétel'));
     var g = el('div', 'grid');
     var d1 = el('div'); d1.appendChild(el('label', null, 'Ki vásárolja?')); var s = el('select', 'beszKi'); s.onchange = function () { b.ki = s.value; valtozas(); }; d1.appendChild(s); g.appendChild(d1);
-    var d2 = el('div'); d2.appendChild(el('label', null, 'Mit vásárol?')); var t = el('input'); t.value = b.mit; t.placeholder = 'pl. csomagolóanyag'; t.oninput = function () { b.mit = t.value; valtozas(); }; d2.appendChild(t); g.appendChild(d2);
+    var d2 = el('div'); d2.appendChild(el('label', null, 'Mit vásárol?')); var t = el('input'); t.value = b.mit; t.placeholder = 'pl. kávészem'; t.oninput = function () { b.mit = t.value; valtozas(); }; d2.appendChild(t); g.appendChild(d2);
     card.appendChild(g);
     card.appendChild(el('label', null, 'Kraljic-kategória'));
     var kr = el('select'); var o0 = el('option', null, 'Válassz'); o0.value = ''; kr.appendChild(o0);
@@ -397,12 +400,12 @@ function szamlalo() {
 function reszek() {
   var n = nevek();
   return [
-    { nev: '0. A termék', ok: D.termek.trim().length > 1 },
-    { nev: '1. A lánc térképe', ok: n.length >= 3 && szavak(D.t1) >= 20 },
+    { nev: '0. A terület', ok: D.termek.trim().length > 1 && !!D.kontextus },
+    { nev: '1. A folyamat térképe', ok: n.length >= 3 && szavak(D.t1) >= 20 },
     { nev: '2. Készlet', ok: D.kHelyek.length >= 3 && !!D.kValasztott && !!D.kFajta && szavak(D.kMiert) >= 10 && szavak(D.t2) >= 20 },
     { nev: '3. Szállítás', ok: !!D.szakasz && !!D.mod && !!D.alt && szavak(D.t3) >= 20 },
     { nev: '4. Beszerzés', ok: D.besz.every(function (b) { return b.mit.trim() && b.kraljic && szavak(b.indok) >= 5; }) && szavak(D.tco) >= 10 },
-    { nev: '5. Hirtelen kereslet', ok: szavak(D.t5) >= 25 },
+    { nev: '5. Zavar, ingadozás', ok: szavak(D.t5) >= 25 },
     { nev: '6. Záró gondolat', ok: szavak(D.t6) >= 25 }
   ];
 }
@@ -430,15 +433,15 @@ function valtozas() {
 function szoveg() {
   var o = [];
   function k(c, v) { o.push(c + ': ' + (v == null || v === '' ? '(üres)' : v)); }
-  o.push('BEADANDÓ: EGY TERMÉK ÚTJA'); o.push('');
-  k('Név', D.nev); k('Neptun', D.neptun); k('Termék', D.termek); k('Miért ezt', D.termekIndok); o.push('');
-  o.push('1. A LÁNC TÉRKÉPE'); k('Lánc', D.lanc.filter(function (x) { return x.nev.trim(); }).map(function (x) { return x.nev.trim() + (x.bizt ? ' (?)' : ''); }).join(' -> '));
+  o.push('BEADANDÓ: ELLÁTÁSI FOLYAMATOK A SAJÁT VILÁGOMBAN'); o.push('');
+  k('Név', D.nev); k('Neptun', D.neptun); k('Terület', (D.kontextus ? D.kontextus + ': ' : '') + D.termek); k('Melyik folyamat', D.termekIndok); o.push('');
+  o.push('1. A FOLYAMAT TÉRKÉPE'); k('Folyamat', D.lanc.filter(function (x) { return x.nev.trim(); }).map(function (x) { return x.nev.trim() + (x.bizt ? ' (?)' : ''); }).join(' -> '));
   k('Áramlások', D.aramlasok); k('Mit gondolok', D.t1); o.push('');
   o.push('2. KÉSZLET'); k('Készlethelyek', D.kHelyek.join(', ')); k('Választott', D.kValasztott); k('Fajta', D.kFajta); k('Miért ott', D.kMiert); k('Mit gondolok', D.t2);
   if (D.eD || D.eS || D.eH) { k('EOQ adatok (kereslet, rendelési ktg, tartási ktg)', [D.eD, D.eS, D.eH].join(', ')); k('EOQ megjegyzés', D.eMegj); } o.push('');
   o.push('3. SZÁLLÍTÁS'); k('Szakasz', D.szakasz); k('Mód', D.mod); k('Szempontok', D.szSzempont.join(', ')); k('Alternatíva', D.alt); k('Mit gondolok', D.t3); o.push('');
   o.push('4. BESZERZÉS'); D.besz.forEach(function (b, i) { k((i + 1) + '. tétel', [b.ki, b.mit, b.kraljic].filter(Boolean).join(' | ')); k('Indoklás', b.indok); }); k('Rejtett költség (TCO)', D.tco); o.push('');
-  o.push('5. HIRTELEN KERESLET'); k('Mit gondolok', D.t5); o.push('');
+  o.push('5. ZAVAR, INGADOZÁS'); k('Mit gondolok', D.t5); o.push('');
   o.push('6. ZÁRÓ GONDOLAT'); k('Gondolat', D.t6);
   return o.join('\n');
 }
@@ -460,7 +463,7 @@ $('bead').onclick = function () {
   if (!SID) { uzenet('errbox', 'A beadáshoz az oktatótól kapott linkre van szükség (a címben szerepel az s= paraméter).'); return; }
   if (!D.nev.trim()) { uzenet('errbox', 'Add meg a neved.'); $('nev').focus(); return; }
   if (!/^[A-Z0-9]{6}$/.test(D.neptun)) { uzenet('errbox', 'A Neptun-kód 6 karakter (betű és szám).'); $('neptun').focus(); return; }
-  if (D.termek.trim().length < 2) { uzenet('errbox', 'Válassz terméket a 0. részben.'); $('termek').focus(); return; }
+  if (D.termek.trim().length < 2) { uzenet('errbox', 'Add meg a területet a 0. részben.'); $('termek').focus(); return; }
   var hi = haladas().filter(function (x) { return !x.ok; }).map(function (x) { return x.nev; });
   if (hi.length && !confirm('Még hiányosnak látszik: ' + hi.join(', ') + '.\nÍgy is beadod? (Később újra beadhatod, a legutolsó változat számít.)')) return;
   var gomb = $('bead'); gomb.disabled = true; gomb.textContent = 'Küldés…';

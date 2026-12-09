@@ -1,6 +1,6 @@
 # ELM20261010_blokk1
 
-## Beadandó: Egy termék útja (`beadando/`)
+## Beadandó: Ellátási folyamatok a saját világomban (`beadando/`)
 
 Hallgatói beadandó weboldal, az eredmények Google Sheetsbe mentődnek.
 

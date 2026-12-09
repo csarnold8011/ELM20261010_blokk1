@@ -1,5 +1,5 @@
 /**
- * Beadandó (Egy termék útja) fogadása és mentése Google Sheetsbe.
+ * Beadandó (Ellátási folyamatok a saját világomban) fogadása és mentése Google Sheetsbe.
  *
  * KÉT HASZNÁLATI MÓD
  *
@@ -27,7 +27,7 @@ var BEADANDO_MAX_MEZO = 6000; // egy szövegmező legnagyobb hossza karakterben
 /* ================= BEADANDÓ ================= */
 
 var BEADANDO_FEJLEC = [
-  'Időbélyeg', 'Alkalom', 'Név', 'Neptun', 'Beadások száma', 'Szavak', 'Termék', 'Miért ezt',
+  'Időbélyeg', 'Alkalom', 'Név', 'Neptun', 'Beadások száma', 'Szavak', 'Terület', 'Melyik folyamat',
   'Lánc', 'Áramlások', '1. Mit gondolok',
   'Készlethelyek', 'Választott hely', 'Készletfajta', 'Miért ott', '2. Mit gondolok',
   'EOQ kereslet', 'EOQ rendelési ktg', 'EOQ tartási ktg', 'EOQ Q*', 'EOQ megjegyzés',
@@ -63,7 +63,7 @@ function beadandoKezel_(be) {
     var q = (d > 0 && s > 0 && h > 0) ? Math.round(Math.sqrt(2 * d * s / h)) : '';
 
     var sor = [
-      new Date(), alk, nev, neptun, 1, Number(be.szavak) || 0, t_(ad.termek, 200), t_(ad.termekIndok, 400),
+      new Date(), alk, nev, neptun, 1, Number(be.szavak) || 0, [t_(ad.kontextus, 40), t_(ad.termek, 200)].filter(String).join(': '), t_(ad.termekIndok, 400),
       lanc, t_(ad.aramlasok), t_(ad.t1),
       (ad.kHelyek || []).join(', ').slice(0, 600), t_(ad.kValasztott, 120), t_(ad.kFajta, 60), t_(ad.kMiert), t_(ad.t2),
       num_(ad.eD), num_(ad.eS), num_(ad.eH), q, t_(ad.eMegj),
