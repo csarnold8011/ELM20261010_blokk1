@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beadandó: Egy termék útja (Ellátásilánc menedzsment alapjai)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* MATE arculat, ugyanaz a paletta, mint a blokk többi oldalán */
+:root{
+  --bg:#f4f7f5;--card:#fff;--card2:#edf3ef;--text:#0f0f0f;--muted:#5a5f5c;--line:#d5ddd8;
+  --accent:#007548;--accent-bg:#e2f1e8;--accent-text:#005b38;--kek:#005f92;--kek-bg:#e1eef6;
+  --sarga-bg:#fff4c7;--warn:#7a5a00;--danger:#b3261e;--danger-bg:#fde8e7;--fs:16px}
+*{box-sizing:border-box}
+html{font-size:var(--fs);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 Poppins,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;padding:.4rem .8rem}
+button:hover{background:var(--card2)}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.main:hover{background:#00593a}
+button:disabled{opacity:.55;cursor:default}
+input,select,textarea{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem;width:100%;min-width:0}
+textarea{resize:vertical;min-height:6.5rem;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+header.top{background:#fff;border-bottom:4px solid var(--accent)}
+.topin{max-width:860px;margin:0 auto;padding:.7rem 1rem}
+.topin b{font-weight:600}
+.topin small{display:block;color:var(--muted);font-size:.8rem}
+main{max-width:860px;margin:0 auto;padding:1rem 1rem 4rem}
+h1{font-size:1.5rem;margin:.6rem 0 .3rem;line-height:1.3}
+h2{font-size:1.15rem;margin:0 0 .2rem;line-height:1.35}
+.lead{color:var(--muted);margin:.2rem 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:0 0 1rem}
+.card .ref{color:var(--muted);font-size:.82rem;margin:0 0 .6rem}
+.info{background:var(--kek-bg);border-color:#bcd7e8}
+.info ul{margin:.3rem 0 0 1.1rem;padding:0}
+.warnbox{background:var(--sarga-bg);border-color:#ecd58a;color:var(--warn)}
+.errbox{background:var(--danger-bg);border-color:#f0b9b5;color:var(--danger)}
+.okbox{background:var(--accent-bg);border-color:#b7d9c5;color:var(--accent-text)}
+label{display:block;font-weight:500;margin:.8rem 0 .25rem}
+label small{font-weight:400;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+@media(max-width:640px){.grid,.grid3{grid-template-columns:1fr}}
+.mit{border-left:4px solid var(--accent);background:var(--accent-bg);padding:.5rem .8rem;border-radius:0 8px 8px 0;margin:1rem 0 .3rem;font-weight:600;color:var(--accent-text)}
+.cnt{font-size:.8rem;color:var(--muted);text-align:right}
+.cnt.ok{color:var(--accent)}
+.hint{font-size:.85rem;color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:.2rem 0}
+.checks label{display:inline-flex;align-items:center;gap:.4rem;margin:0;font-weight:400}
+.checks input{width:auto}
+/* lánc építő */
+.lanc{display:flex;flex-direction:column;gap:.4rem;margin:.4rem 0}
+.lsor{display:grid;grid-template-columns:2rem 1fr auto auto;gap:.4rem;align-items:center}
+.lsor .n{color:var(--muted);text-align:center;font-weight:600}
+.lsor label{display:inline-flex;align-items:center;gap:.3rem;margin:0;font-weight:400;font-size:.85rem;white-space:nowrap}
+.lsor label input{width:auto}
+.lsor .btns{display:flex;gap:.2rem}
+.lsor .btns button{padding:.2rem .5rem}
+.elo{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem;margin:.6rem 0 0;padding:.7rem;background:var(--card2);border-radius:10px}
+.elo .box{background:#fff;border:2px solid var(--accent);border-radius:8px;padding:.25rem .6rem;font-weight:500}
+.elo .box.q{border-style:dashed;border-color:#a1772b}
+.elo .box.q::after{content:" ?";color:#a1772b;font-weight:700}
+.elo .ar{color:var(--accent);font-weight:700}
+.beszcard{border:1px solid var(--line);border-radius:10px;padding:.2rem .9rem .8rem;margin:.6rem 0;background:#fbfdfc}
+.beszcard h3{font-size:1rem;margin:.7rem 0 0}
+.eoq{background:var(--card2);border-radius:10px;padding:.7rem .9rem;margin-top:.6rem}
+.eoq .res{font-weight:600;color:var(--accent-text);margin-top:.4rem}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:.6rem 1rem;z-index:5}
+.barin{max-width:860px;margin:0 auto;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.barin .sp{flex:1}
+.state{font-size:.85rem;color:var(--muted)}
+.prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:.3rem 0 0}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+@media print{.bar,header.top,.noprint{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><b>Ellátásilánc menedzsment alapjai</b><small>Beadandó feladat</small></div></header>
+<main>
+  <h1>Egy termék útja, és amit ebből gondolok</h1>
+  <p class="lead">Nem számolási feladat, és nincs „jó végeredmény”. Egy általad jól ismert termék ellátási láncát gondolod végig a kurzus eszközeivel, és leírod, mit gondolsz róla és miért.</p>
+
+  <div id="uzenet"></div>
+
+  <section class="card info" id="tudnivalok">
+    <h2>Tudnivalók</h2>
+    <ul>
+      <li><b>Terjedelem:</b> összesen kb. 600 és 900 szó között, a „Mit gondolok?” részek számítanak a legtöbbet.</li>
+      <li><b>Határidő:</b> <span id="hatarido">az oktató közli</span></li>
+      <li><b>Ahol nem tudsz valamit,</b> becsülj, és írd oda, hogy becslés. Ez nem hiba.</li>
+      <li><b>MI használata:</b> segíthet az ötletelésben, de a „Mit gondolok?” részeket a saját szavaiddal, a saját véleményeddel írd.</li>
+      <li><b>Mentés:</b> amit írsz, az automatikusan megmarad ezen az eszközön, így nyugodtan abbahagyhatod és folytathatod. Beadás után is módosíthatsz, a legutolsó beadott változat számít.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="szemely">
+    <h2>Ki vagy?</h2>
+    <div class="grid">
+      <div><label for="nev">Név</label><input id="nev" autocomplete="name"></div>
+      <div><label for="neptun">Neptun-kód</label><input id="neptun" maxlength="6" autocomplete="off" placeholder="ABC123" style="text-transform:uppercase"></div>
+    </div>
+  </section>
+
+  <section class="card" id="r0">
+    <h2>0. Válassz egy terméket</h2>
+    <p class="ref">Olyat, amit ismersz: amit rendszeresen veszel, amit a családod előállít, vagy ami a környéken készül (tejtermék, kenyér, helyi bor, piaci zöldség, kávé). Ne legyen túl összetett (autó, telefon).</p>
+    <div class="grid">
+      <div><label for="termek">A termék</label><input id="termek" placeholder="pl. házi tej a helyi boltból"></div>
+      <div><label for="termekIndok">Miért ezt választottad? <small>(egy mondat)</small></label><input id="termekIndok"></div>
+    </div>
+  </section>
+
+  <section class="card" id="r1">
+    <h2>1. A lánc térképe</h2>
+    <p class="ref">1. blokk: Gyakorló térképező, Három lánc</p>
+    <p>Add meg a termék útját a nyersanyagtól a fogyasztóig, szereplőről szereplőre. Ahol nem vagy biztos a szereplőben, jelöld meg a kérdőjellel.</p>
+    <div class="lanc" id="lanc"></div>
+    <div class="noprint" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem">
+      <button id="lancUj">+ Szereplő hozzáadása</button>
+      <button id="lancSablon">Kezdő sablon betöltése</button>
+    </div>
+    <div class="elo" id="elo" aria-label="A lánc előnézete"></div>
+    <label for="aramlasok">Anyag-, információ- és pénzáramlás <small>(2-3 mondat: mi mozog, milyen irányban?)</small></label>
+    <textarea id="aramlasok" data-min="25"></textarea><div class="cnt" data-for="aramlasok"></div>
+    <div class="mit">Mit gondolok?</div>
+    <p class="hint">Hol a legbizonytalanabb a térképed, és miért? Szerinted a szereplők közül ki tud a legtöbbet a végső vevő igényeiről?</p>
+    <textarea id="t1" data-min="40"></textarea><div class="cnt" data-for="t1"></div>
+  </section>
+
+  <section class="card" id="r2">
+    <h2>2. Hol áll készlet, és miért?</h2>
+    <p class="ref">2. blokk, II/03 Készletek</p>
+    <p>Jelöld meg, hol található készlet a láncban (legalább három helyen).</p>
+    <div class="checks" id="kHelyek"></div>
+    <div class="grid">
+      <div><label for="kValasztott">Válassz ki egyet, és beszélj róla</label><select id="kValasztott"></select></div>
+      <div><label for="kFajta">Milyen fajta készlet ez?</label>
+        <select id="kFajta"><option value="">Válassz</option><option>forgó</option><option>biztonsági</option><option>szezonális / előrelátó</option><option>félkész (WIP)</option><option>kereskedelmi áru / késztermék</option><option>úton lévő</option><option>spekulációs</option><option>holt készlet</option></select></div>
+    </div>
+    <label for="kMiert">Miért van ott? Mi a puffer célja, és milyen költséget jelent a tartása? <small>(szezonalitás, bizonytalanság, méretgazdaságosság, távolság; hely, hűtés, eltarthatóság, lekötött pénz)</small></label>
+    <textarea id="kMiert" data-min="30"></textarea><div class="cnt" data-for="kMiert"></div>
+    <div class="mit">Mit gondolok?</div>
+    <p class="hint">Mi történne, ha ott feleannyi készlet lenne? És ha kétszer annyi? Ha a boltban az ABC és az XYZ szempontja szerint besorolnád a terméket, hova tennéd, és mit jelentene ez a készletezésére?</p>
+    <textarea id="t2" data-min="40"></textarea><div class="cnt" data-for="t2"></div>
+    <details class="eoq">
+      <summary><b>Nem kötelező ráadás:</b> EOQ-számítás becsült adatokkal</summary>
+      <div class="grid3">
+        <div><label for="eD">Éves kereslet (db)</label><input id="eD" type="number" min="0" step="any"></div>
+        <div><label for="eS">Egy rendelés költsége (Ft)</label><input id="eS" type="number" min="0" step="any"></div>
+        <div><label for="eH">Tartási költség (Ft/db/év)</label><input id="eH" type="number" min="0" step="any"></div>
+      </div>
+      <div class="res" id="eRes">Add meg a három becsült adatot.</div>
+      <label for="eMegj">Furcsa az eredmény? Miért gondolod?</label>
+      <textarea id="eMegj" style="min-height:4rem"></textarea>
+    </details>
+  </section>
+
+  <section class="card" id="r3">
+    <h2>3. Egy szállítási szakasz</h2>
+    <p class="ref">II/04 Áruszállítás</p>
+    <div class="grid">
+      <div><label for="szakasz">Melyik szakaszt választod?</label><select id="szakasz"></select></div>
+      <div><label for="mod">Hogyan szállítják?</label>
+        <select id="mod"><option value="">Válassz</option><option>közúti</option><option>vasúti</option><option>vízi</option><option>légi</option><option>csővezetékes</option><option>kombinált</option><option>nem tudom, becslés: közúti</option></select></div>
+    </div>
+    <label>Mi a legfontosabb szempont ezen a szakaszon?</label>
+    <div class="checks" id="szSzempont"></div>
+    <div class="grid">
+      <div><label for="alt">Melyik másik móddal lehetne megoldani?</label>
+        <select id="alt"><option value="">Válassz</option><option>közúti</option><option>vasúti</option><option>vízi</option><option>légi</option><option>kombinált</option></select></div>
+    </div>
+    <div class="mit">Mit gondolok?</div>
+    <p class="hint">Mit nyerne és mit veszítene a lánc a másik móddal? Mi történne, ha ez a szakasz egy hétre kiesne (aszály, sztrájk, útlezárás)?</p>
+    <textarea id="t3" data-min="40"></textarea><div class="cnt" data-for="t3"></div>
+  </section>
+
+  <section class="card" id="r4">
+    <h2>4. Mit vesznek a szereplők, és mennyire kockázatos?</h2>
+    <p class="ref">II/05 Beszerzés, TCO, Kraljic-mátrix</p>
+    <p>Válassz két dolgot, amit a lánc valamelyik szereplője beszerez, és sorold be a Kraljic-mátrixba. Indokold a költséghatás és az ellátási kockázat szerint.</p>
+    <div id="besz"></div>
+    <div class="mit">Mit gondolok?</div>
+    <p class="hint">Az egyik beszerzett tételnél mi lehet az a „rejtett költség”, amit a vételár nem mutat, de a teljes birtoklási költségben (TCO) benne van?</p>
+    <textarea id="tco" data-min="30"></textarea><div class="cnt" data-for="tco"></div>
+  </section>
+
+  <section class="card" id="r5">
+    <h2>5. Mi történik, ha hirtelen megugrik a kereslet?</h2>
+    <p class="ref">3. blokk: Sörjáték, bullwhip-hatás</p>
+    <p>Képzeld el, hogy egy hétre hirtelen megnő a termék iránti kereslet (ünnep, hír, időjárás, akció). Kövesd végig a láncon visszafelé, mi történik.</p>
+    <div class="mit">Mit gondolok?</div>
+    <p class="hint">Ki érzi meg először és ki utoljára? Ki fog túlrendelni, és miért? Mit tapasztaltál a sörjátékban, ami itt is előfordulhat? Mit tehetne a lánc, hogy kisebb legyen a hullámzás?</p>
+    <textarea id="t5" data-min="50"></textarea><div class="cnt" data-for="t5"></div>
+  </section>
+
+  <section class="card" id="r6">
+    <h2>6. Záró gondolat</h2>
+    <p class="hint">Ha a láncban egyetlen dolgot megváltoztathatnál, mi lenne az, és miért éppen az? Mit látsz másképp egy termék útjáról, mint a kurzus előtt? (5-6 mondat)</p>
+    <textarea id="t6" data-min="50"></textarea><div class="cnt" data-for="t6"></div>
+  </section>
+
+  <section class="card noprint" id="eredmeny" hidden></section>
+</main>
+
+<div class="bar noprint"><div class="barin">
+  <div style="flex:1;min-width:180px">
+    <span class="state" id="allapot">Még nincs mentve</span>
+    <div class="prog"><i id="prog"></i></div>
+  </div>
+  <button id="letolt">Másolat letöltése</button>
+  <button id="nyomtat">Nyomtatás / PDF</button>
+  <button class="main" id="bead">Beadás</button>
+</div></div>
+
+<script>
+(function () {
+'use strict';
+/* ===== beállítások ===== */
+var CONFIG = {
+  scriptId: '',      // az Apps Script webalkalmazás azonosítója (…/macros/s/AZONOSÍTÓ/exec); a linkben ?s=AZONOSÍTÓ is megadható
+  alkalom: 'ELM-beadando', // alkalomkód, a linkben ?a=KÓD is megadható; ez azonosítja a táblázatban a csoportot
+  hatarido: ''       // pl. '2026-12-18 23:59' (csak kiírás, a szerver külön ellenőrzi); üresen az oktató közli
+};
+var VERZIO = 'beadando-v1';
+
+/* ===== segédek ===== */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function qsParam(n) { var m = new RegExp('[?&]' + n + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
+function szavak(s) { s = (s || '').trim(); return s ? s.split(/\s+/).length : 0; }
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+var ALK = qsParam('a') || CONFIG.alkalom;
+var SID = (qsParam('s') || CONFIG.scriptId || '').replace(/[^A-Za-z0-9_-]/g, '');
+var KULCS = 'elm-beadando-' + ALK;
+if (CONFIG.hatarido) $('hatarido').textContent = CONFIG.hatarido;
+
+var KRALJIC = ['Tőkeáttételes (nagy költséghatás, kicsi kockázat)', 'Stratégiai (nagy költséghatás, nagy kockázat)', 'Rutin (kis költséghatás, kicsi kockázat)', 'Szűk keresztmetszet (kis költséghatás, nagy kockázat)'];
+var SZEMPONTOK = ['gyorsaság', 'költség', 'rugalmasság', 'kibocsátás', 'az áru jellege (romlandó, ömlesztett, törékeny)'];
+var SABLON = ['Termelő / gazdaság', 'Feldolgozó', 'Nagykereskedő / logisztikai központ', 'Bolt', 'Fogyasztó (én)'];
+
+/* ===== állapot ===== */
+function ures() {
+  return { nev: '', neptun: '', termek: '', termekIndok: '', lanc: [{ nev: '', bizt: false }, { nev: '', bizt: false }, { nev: '', bizt: false }],
+    aramlasok: '', t1: '', kHelyek: [], kValasztott: '', kFajta: '', kMiert: '', t2: '', eD: '', eS: '', eH: '', eMegj: '',
+    szakasz: '', mod: '', szSzempont: [], alt: '', t3: '',
+    besz: [{ ki: '', mit: '', kraljic: '', indok: '' }, { ki: '', mit: '', kraljic: '', indok: '' }], tco: '', t5: '', t6: '', beadas: null };
+}
+var D = Object.assign(ures(), lsGet(KULCS) || {});
+var mentT = null;
+
+function nevek() { return D.lanc.map(function (x) { return (x.nev || '').trim(); }).filter(Boolean); }
+
+/* ===== egyszerű mezők ===== */
+var SIMPLE = ['nev', 'neptun', 'termek', 'termekIndok', 'aramlasok', 't1', 'kFajta', 'kMiert', 't2', 'eD', 'eS', 'eH', 'eMegj', 'mod', 'alt', 't3', 'tco', 't5', 't6'];
+SIMPLE.forEach(function (id) {
+  var e = $(id); e.value = D[id] || '';
+  e.addEventListener('input', function () {
+    D[id] = id === 'neptun' ? e.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : e.value;
+    if (id === 'neptun') e.value = D[id];
+    valtozas(); if (id === 'eD' || id === 'eS' || id === 'eH') eoq();
+  });
+  e.addEventListener('change', valtozas);
+});
+
+/* ===== lánc építő ===== */
+function lancRajz() {
+  var c = $('lanc'); c.innerHTML = '';
+  D.lanc.forEach(function (x, i) {
+    var r = el('div', 'lsor');
+    r.appendChild(el('span', 'n', String(i + 1)));
+    var inp = el('input'); inp.value = x.nev; inp.placeholder = i === 0 ? 'pl. tejtermelő gazdaság' : 'szereplő'; inp.setAttribute('aria-label', (i + 1) + '. szereplő');
+    inp.oninput = function () { x.nev = inp.value; elonezet(); szereploFrissit(); valtozas(); };
+    r.appendChild(inp);
+    var l = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!x.bizt;
+    cb.onchange = function () { x.bizt = cb.checked; elonezet(); valtozas(); };
+    l.appendChild(cb); l.appendChild(document.createTextNode('nem biztos (?)')); r.appendChild(l);
+    var b = el('div', 'btns');
+    [['↑', -1, 'Feljebb'], ['↓', 1, 'Lejjebb'], ['×', 0, 'Törlés']].forEach(function (k) {
+      var g = el('button', null, k[0]); g.type = 'button'; g.title = k[2]; g.setAttribute('aria-label', k[2]);
+      g.onclick = function () {
+        if (k[1] === 0) { if (D.lanc.length > 2) D.lanc.splice(i, 1); else return; }
+        else { var j = i + k[1]; if (j < 0 || j >= D.lanc.length) return; var t = D.lanc[i]; D.lanc[i] = D.lanc[j]; D.lanc[j] = t; }
+        lancRajz(); szereploFrissit(); valtozas();
+      };
+      b.appendChild(g);
+    });
+    r.appendChild(b); c.appendChild(r);
+  });
+  elonezet();
+}
+function elonezet() {
+  var e = $('elo'); e.innerHTML = '';
+  var v = D.lanc.filter(function (x) { return (x.nev || '').trim(); });
+  if (!v.length) { e.appendChild(el('span', 'hint', 'Az előnézet itt jelenik meg, amint beírod az első szereplőt.')); return; }
+  v.forEach(function (x, i) {
+    if (i) e.appendChild(el('span', 'ar', '→'));
+    e.appendChild(el('span', 'box' + (x.bizt ? ' q' : ''), x.nev.trim()));
+  });
+}
+$('lancUj').onclick = function () { D.lanc.push({ nev: '', bizt: false }); lancRajz(); valtozas(); };
+$('lancSablon').onclick = function () {
+  var van = D.lanc.some(function (x) { return (x.nev || '').trim(); });
+  if (van && !confirm('A sablon felülírja a már megadott szereplőket. Folytatod?')) return;
+  D.lanc = SABLON.map(function (n) { return { nev: n, bizt: false }; });
+  lancRajz(); szereploFrissit(); valtozas();
+};
+
+/* ===== a lánctól függő mezők ===== */
+function szereploFrissit() {
+  var n = nevek();
+  // készlethelyek
+  var kh = $('kHelyek'); kh.innerHTML = '';
+  D.kHelyek = D.kHelyek.filter(function (x) { return n.indexOf(x) >= 0; });
+  if (!n.length) kh.appendChild(el('span', 'hint', 'Előbb add meg a szereplőket az 1. részben.'));
+  n.forEach(function (nev) {
+    var l = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = D.kHelyek.indexOf(nev) >= 0;
+    cb.onchange = function () { var i = D.kHelyek.indexOf(nev); if (cb.checked && i < 0) D.kHelyek.push(nev); if (!cb.checked && i >= 0) D.kHelyek.splice(i, 1); valasztottFrissit(); valtozas(); };
+    l.appendChild(cb); l.appendChild(document.createTextNode(nev)); kh.appendChild(l);
+  });
+  valasztottFrissit();
+  // szakaszok
+  var sz = $('szakasz'); sz.innerHTML = '';
+  var o0 = el('option', null, 'Válassz'); o0.value = ''; sz.appendChild(o0);
+  var p = []; for (var i = 0; i + 1 < n.length; i++) p.push(n[i] + ' → ' + n[i + 1]);
+  p.forEach(function (t) { var o = el('option', null, t); o.value = t; sz.appendChild(o); });
+  if (p.indexOf(D.szakasz) < 0) D.szakasz = '';
+  sz.value = D.szakasz;
+  // beszerzés: ki vásárol
+  document.querySelectorAll('.beszKi').forEach(function (s, k) { beszKiFrissit(s, k); });
+}
+function valasztottFrissit() {
+  var s = $('kValasztott'); s.innerHTML = '';
+  var o0 = el('option', null, D.kHelyek.length ? 'Válassz a megjelöltek közül' : 'Előbb jelölj meg helyeket'); o0.value = ''; s.appendChild(o0);
+  D.kHelyek.forEach(function (t) { var o = el('option', null, t); o.value = t; s.appendChild(o); });
+  if (D.kHelyek.indexOf(D.kValasztott) < 0) D.kValasztott = '';
+  s.value = D.kValasztott;
+}
+$('kValasztott').onchange = function () { D.kValasztott = this.value; valtozas(); };
+$('szakasz').onchange = function () { D.szakasz = this.value; valtozas(); };
+
+var szs = $('szSzempont');
+SZEMPONTOK.forEach(function (t) {
+  var l = el('label'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = D.szSzempont.indexOf(t) >= 0;
+  cb.onchange = function () { var i = D.szSzempont.indexOf(t); if (cb.checked && i < 0) D.szSzempont.push(t); if (!cb.checked && i >= 0) D.szSzempont.splice(i, 1); valtozas(); };
+  l.appendChild(cb); l.appendChild(document.createTextNode(t)); szs.appendChild(l);
+});
+
+/* ===== beszerzés kártyák ===== */
+function beszKiFrissit(s, k) {
+  var n = nevek(); s.innerHTML = '';
+  var o0 = el('option', null, 'Ki vásárolja?'); o0.value = ''; s.appendChild(o0);
+  n.forEach(function (t) { var o = el('option', null, t); o.value = t; s.appendChild(o); });
+  if (D.besz[k].ki && n.indexOf(D.besz[k].ki) < 0) D.besz[k].ki = '';
+  s.value = D.besz[k].ki;
+}
+(function () {
+  var c = $('besz');
+  D.besz.forEach(function (b, k) {
+    var card = el('div', 'beszcard'); card.appendChild(el('h3', null, (k + 1) + '. beszerzett tétel'));
+    var g = el('div', 'grid');
+    var d1 = el('div'); d1.appendChild(el('label', null, 'Ki vásárolja?')); var s = el('select', 'beszKi'); s.onchange = function () { b.ki = s.value; valtozas(); }; d1.appendChild(s); g.appendChild(d1);
+    var d2 = el('div'); d2.appendChild(el('label', null, 'Mit vásárol?')); var t = el('input'); t.value = b.mit; t.placeholder = 'pl. csomagolóanyag'; t.oninput = function () { b.mit = t.value; valtozas(); }; d2.appendChild(t); g.appendChild(d2);
+    card.appendChild(g);
+    card.appendChild(el('label', null, 'Kraljic-kategória'));
+    var kr = el('select'); var o0 = el('option', null, 'Válassz'); o0.value = ''; kr.appendChild(o0);
+    KRALJIC.forEach(function (x) { var o = el('option', null, x); o.value = x; kr.appendChild(o); });
+    kr.value = b.kraljic; kr.onchange = function () { b.kraljic = kr.value; valtozas(); }; card.appendChild(kr);
+    card.appendChild(el('label', null, 'Indoklás (költséghatás és ellátási kockázat)'));
+    var ta = el('textarea'); ta.style.minHeight = '4.5rem'; ta.value = b.indok; ta.oninput = function () { b.indok = ta.value; valtozas(); }; card.appendChild(ta);
+    c.appendChild(card);
+  });
+})();
+
+/* ===== EOQ ===== */
+function eoq() {
+  var d = parseFloat(D.eD), s = parseFloat(D.eS), h = parseFloat(D.eH), r = $('eRes');
+  if (d > 0 && s > 0 && h > 0) {
+    var q = Math.sqrt(2 * d * s / h), tc = (d / q) * s + (q / 2) * h;
+    r.textContent = 'Q* ≈ ' + Math.round(q).toLocaleString('hu-HU') + ' db/rendelés, ' + (d / q).toFixed(1).replace('.', ',') + ' rendelés/év, rendelési és tartási költség összesen ≈ ' + Math.round(tc).toLocaleString('hu-HU') + ' Ft/év';
+  } else r.textContent = 'Add meg a három becsült adatot.';
+}
+
+/* ===== számlálók, haladás, mentés ===== */
+function szamlalo() {
+  document.querySelectorAll('textarea[data-min]').forEach(function (t) {
+    var w = szavak(t.value), mn = Number(t.dataset.min), c = document.querySelector('.cnt[data-for="' + t.id + '"]');
+    if (c) { c.textContent = w + ' szó' + (w >= mn ? '' : ' (kb. ' + mn + ' szó a cél)'); c.className = 'cnt' + (w >= mn ? ' ok' : ''); }
+  });
+}
+function reszek() {
+  var n = nevek();
+  return [
+    { nev: '0. A termék', ok: D.termek.trim().length > 1 },
+    { nev: '1. A lánc térképe', ok: n.length >= 3 && szavak(D.t1) >= 20 },
+    { nev: '2. Készlet', ok: D.kHelyek.length >= 3 && !!D.kValasztott && !!D.kFajta && szavak(D.kMiert) >= 10 && szavak(D.t2) >= 20 },
+    { nev: '3. Szállítás', ok: !!D.szakasz && !!D.mod && !!D.alt && szavak(D.t3) >= 20 },
+    { nev: '4. Beszerzés', ok: D.besz.every(function (b) { return b.mit.trim() && b.kraljic && szavak(b.indok) >= 5; }) && szavak(D.tco) >= 10 },
+    { nev: '5. Hirtelen kereslet', ok: szavak(D.t5) >= 25 },
+    { nev: '6. Záró gondolat', ok: szavak(D.t6) >= 25 }
+  ];
+}
+function osszSzo() {
+  var s = [D.termekIndok, D.aramlasok, D.t1, D.kMiert, D.t2, D.eMegj, D.t3, D.tco, D.t5, D.t6];
+  D.besz.forEach(function (b) { s.push(b.indok); });
+  return s.reduce(function (a, x) { return a + szavak(x); }, 0);
+}
+function haladas() {
+  var r = reszek(), k = r.filter(function (x) { return x.ok; }).length;
+  $('prog').style.width = Math.round(100 * k / r.length) + '%';
+  return r;
+}
+function valtozas() {
+  szamlalo(); haladas();
+  $('allapot').textContent = 'Mentés…';
+  clearTimeout(mentT);
+  mentT = setTimeout(function () {
+    var ok = lsSet(KULCS, D);
+    $('allapot').textContent = (ok ? 'Piszkozat elmentve ezen az eszközön, ' : 'Nem sikerült helyben menteni, ') + osszSzo() + ' szó';
+  }, 600);
+}
+
+/* ===== letöltés ===== */
+function szoveg() {
+  var o = [];
+  function k(c, v) { o.push(c + ': ' + (v == null || v === '' ? '(üres)' : v)); }
+  o.push('BEADANDÓ: EGY TERMÉK ÚTJA'); o.push('');
+  k('Név', D.nev); k('Neptun', D.neptun); k('Termék', D.termek); k('Miért ezt', D.termekIndok); o.push('');
+  o.push('1. A LÁNC TÉRKÉPE'); k('Lánc', D.lanc.filter(function (x) { return x.nev.trim(); }).map(function (x) { return x.nev.trim() + (x.bizt ? ' (?)' : ''); }).join(' -> '));
+  k('Áramlások', D.aramlasok); k('Mit gondolok', D.t1); o.push('');
+  o.push('2. KÉSZLET'); k('Készlethelyek', D.kHelyek.join(', ')); k('Választott', D.kValasztott); k('Fajta', D.kFajta); k('Miért ott', D.kMiert); k('Mit gondolok', D.t2);
+  if (D.eD || D.eS || D.eH) { k('EOQ adatok (kereslet, rendelési ktg, tartási ktg)', [D.eD, D.eS, D.eH].join(', ')); k('EOQ megjegyzés', D.eMegj); } o.push('');
+  o.push('3. SZÁLLÍTÁS'); k('Szakasz', D.szakasz); k('Mód', D.mod); k('Szempontok', D.szSzempont.join(', ')); k('Alternatíva', D.alt); k('Mit gondolok', D.t3); o.push('');
+  o.push('4. BESZERZÉS'); D.besz.forEach(function (b, i) { k((i + 1) + '. tétel', [b.ki, b.mit, b.kraljic].filter(Boolean).join(' | ')); k('Indoklás', b.indok); }); k('Rejtett költség (TCO)', D.tco); o.push('');
+  o.push('5. HIRTELEN KERESLET'); k('Mit gondolok', D.t5); o.push('');
+  o.push('6. ZÁRÓ GONDOLAT'); k('Gondolat', D.t6);
+  return o.join('\n');
+}
+function letolt() {
+  var b = new Blob([szoveg()], { type: 'text/plain;charset=utf-8' }), a = el('a');
+  a.href = URL.createObjectURL(b); a.download = 'beadando_' + (D.neptun || 'piszkozat') + '.txt';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('letolt').onclick = letolt;
+$('nyomtat').onclick = function () { window.print(); };
+
+/* ===== beadás ===== */
+function uzenet(cls, szov) { var u = $('uzenet'); u.innerHTML = ''; if (!szov) return; var d = el('div', 'card ' + cls); d.textContent = szov; u.appendChild(d); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+if (!SID) uzenet('warnbox', 'Ez a link még nincs összekötve a beadási táblázattal. Írni és menteni tudsz, de beadni csak az oktatótól kapott linkről lehet.');
+
+function eszkoz() { var k = 'elm-beadando-eszkoz', v = lsGet(k); if (!v) { v = Math.random().toString(36).slice(2, 10); lsSet(k, v); } return v; }
+
+$('bead').onclick = function () {
+  if (!SID) { uzenet('errbox', 'A beadáshoz az oktatótól kapott linkre van szükség (a címben szerepel az s= paraméter).'); return; }
+  if (!D.nev.trim()) { uzenet('errbox', 'Add meg a neved.'); $('nev').focus(); return; }
+  if (!/^[A-Z0-9]{6}$/.test(D.neptun)) { uzenet('errbox', 'A Neptun-kód 6 karakter (betű és szám).'); $('neptun').focus(); return; }
+  if (D.termek.trim().length < 2) { uzenet('errbox', 'Válassz terméket a 0. részben.'); $('termek').focus(); return; }
+  var hi = haladas().filter(function (x) { return !x.ok; }).map(function (x) { return x.nev; });
+  if (hi.length && !confirm('Még hiányosnak látszik: ' + hi.join(', ') + '.\nÍgy is beadod? (Később újra beadhatod, a legutolsó változat számít.)')) return;
+  var gomb = $('bead'); gomb.disabled = true; gomb.textContent = 'Küldés…';
+  lsSet(KULCS, D);
+  var adat = JSON.parse(JSON.stringify(D)); delete adat.beadas;
+  fetch('https://script.google.com/macros/s/' + SID + '/exec', { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ api: 'beadando', a: ALK, e: eszkoz(), verzio: VERZIO, szavak: osszSzo(), adat: adat }) })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.hiba) || 'ismeretlen hiba');
+      D.beadas = { szam: j.szam, ido: j.ido }; lsSet(KULCS, D); uzenet('', ''); eredmeny();
+    })
+    .catch(function (e) {
+      uzenet('errbox', 'A beadás nem sikerült (' + e.message + '). A válaszaid megvannak ezen az eszközön, próbáld újra egy perc múlva, vagy töltsd le a másolatot és küldd el az oktatónak.');
+    })
+    .then(function () { gomb.disabled = false; gomb.textContent = 'Beadás'; });
+};
+function eredmeny() {
+  var c = $('eredmeny'); c.hidden = !D.beadas; c.className = 'card okbox noprint'; c.innerHTML = '';
+  if (!D.beadas) return;
+  c.appendChild(el('h2', null, 'Beadva, köszönöm!'));
+  c.appendChild(el('p', null, 'A ' + D.beadas.szam + '. beadásod rögzítve: ' + D.beadas.ido + '. Ha később még módosítasz valamit, add be újra, a legutolsó változat számít.'));
+  c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ===== indulás ===== */
+lancRajz(); szereploFrissit(); $('kFajta').value = D.kFajta; $('mod').value = D.mod; $('alt').value = D.alt;
+eoq(); szamlalo(); haladas(); eredmeny();
+if (D.beadas) $('allapot').textContent = 'Utoljára beadva: ' + D.beadas.ido;
+})();
+</script>
+</body>
+</html>
