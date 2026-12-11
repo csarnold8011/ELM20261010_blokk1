@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teszt: Ellátásilánc menedzsment alapjai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--card2:#edf3ef;--text:#0f0f0f;--muted:#5a5f5c;--line:#d5ddd8;
+  --accent:#007548;--accent-bg:#e2f1e8;--accent-text:#005b38;--kek:#005f92;--kek-bg:#e1eef6;
+  --barna:#a1772b;--sarga-bg:#fff4c7;--warn:#7a5a00;--danger:#b3261e;--danger-bg:#fde8e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.55 Poppins,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+input,select,button{font:inherit;color:inherit}
+input,select{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.5rem .65rem;width:100%;-webkit-user-select:text;user-select:text}
+button{cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.55rem 1rem}
+button:hover{background:var(--card2)}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.main:hover{background:#00593a}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+header.top{background:#fff;border-bottom:4px solid var(--accent)}
+.topin{max-width:760px;margin:0 auto;padding:.7rem 1rem;display:flex;align-items:center;gap:1rem}
+.topin .b{flex:1}.topin b{font-weight:600}.topin small{display:block;color:var(--muted);font-size:.8rem}
+main{max-width:760px;margin:0 auto;padding:1rem 1rem 3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;margin:0 0 1rem}
+h1{font-size:1.45rem;margin:.2rem 0 .4rem}h2{font-size:1.15rem;margin:0 0 .5rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+label{display:block;font-weight:500;margin:.8rem 0 .3rem}
+ul{margin:.3rem 0 0 1.1rem;padding:0}
+.err{color:var(--danger);font-size:.9rem;min-height:1.2rem;margin-top:.4rem}
+.fej{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem}
+.fej .sp{flex:1}
+.pill{font-size:.78rem;font-weight:600;padding:.15rem .6rem;border-radius:20px;background:var(--card2);color:var(--muted)}
+.pill.r2{background:var(--kek-bg);color:var(--kek)}
+.ido{font-weight:700;font-size:1.3rem;min-width:3.2rem;text-align:right;color:var(--accent-text)}
+.ido.vesz{color:var(--danger)}
+.timebar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:1rem}
+.timebar i{display:block;height:100%;background:var(--accent);width:100%}
+.timebar.vesz i{background:var(--danger)}
+.kerdes{font-size:1.08rem;font-weight:500;margin:.2rem 0 .3rem}
+.utasitas{font-size:.85rem;color:var(--muted);margin-bottom:.8rem}
+.opt{display:flex;align-items:flex-start;gap:.7rem;border:2px solid var(--line);border-radius:10px;padding:.65rem .8rem;margin:.45rem 0;cursor:pointer;background:#fff}
+.opt:hover{border-color:#9cc7b0}
+.opt.sel{border-color:var(--accent);background:var(--accent-bg)}
+.opt .jel{flex:none;width:1.3rem;height:1.3rem;border:2px solid #9aa59f;margin-top:.15rem;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#fff}
+.opt.sc .jel{border-radius:50%}.opt.mc .jel{border-radius:4px}
+.opt.sel .jel{background:var(--accent);border-color:var(--accent)}
+.opt.sel.mc .jel::after{content:"✓"}
+.tfrow{display:flex;gap:.8rem}.tfrow .opt{flex:1;justify-content:center;font-weight:600}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .8rem;align-items:center;margin:.5rem 0}
+.par .bal{background:var(--card2);border-radius:8px;padding:.5rem .7rem;font-size:.95rem}
+@media(max-width:560px){.par{grid-template-columns:1fr}.par .bal{margin-top:.4rem}}
+.elozo{font-size:.85rem;background:var(--kek-bg);color:var(--kek);border-radius:8px;padding:.4rem .7rem;margin-bottom:.6rem}
+.lab{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}
+.nagy{font-size:2.4rem;font-weight:700;color:var(--accent-text);margin:.2rem 0}
+.kod{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.08em;background:var(--card2);padding:.15rem .5rem;border-radius:6px}
+.lepes{display:flex;gap:.7rem;align-items:flex-start;margin:.6rem 0}
+.lepes .n{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.warnbox{background:var(--sarga-bg);border:1px solid #ecd58a;color:var(--warn);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;font-size:.9rem}
+.okbox{background:var(--accent-bg);border:1px solid #b7d9c5;color:var(--accent-text);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;font-size:.9rem}
+.errbox{background:var(--danger-bg);border:1px solid #f0b9b5;color:var(--danger);border-radius:10px;padding:.6rem .8rem;margin:.6rem 0;font-size:.9rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin"><div class="b"><b>Ellátásilánc menedzsment alapjai</b><small>Online teszt</small></div><span class="small muted" id="fejNev"></span></div></header>
+<main id="app"></main>
+
+<script>
+(function () {
+'use strict';
+/* ===== beállítások ===== */
+var CONFIG = {
+  scriptId: 'AKfycbxoGsNqTV_IGYkUq8TF_MCQPLFC5qdEvH1FGuZsN-sgSF2M3Kdd012-OirKZL_0cdQ',
+  alkalom: 'ELM-teszt',          // a linkben ?a=KÓD felülírja
+  email: 'csonka.arnold@uni-mate.hu',
+  ido1: 30, ido2: 20             // másodperc kérdésenként az 1. és a 2. fordulóban
+};
+var VERZIO = 'teszt-v1';
+
+/* ===== kérdések (a megoldókulcs NEM itt van, hanem a szerveren) ===== */
+var KERDESEK = [
+  { id: 'q1', t: 'sc', k: 'Ha egy termék rendelési költsége a négyszeresére nő, és minden más változatlan, a gazdaságos rendelési tétel (EOQ)…',
+    o: [['a', 'a négyszeresére nő'], ['b', 'a kétszeresére nő'], ['c', 'a felére csökken'], ['d', 'nem változik']] },
+  { id: 'q2', t: 'sc', k: 'Naponta átlagosan 6 rekesz fogy, a szállítás 3 napig tart, a biztonsági készlet 5 rekesz. Hol legyen a rendelési pont?',
+    o: [['a', '14 rekesz'], ['b', '18 rekesz'], ['c', '23 rekesz'], ['d', '30 rekesz']] },
+  { id: 'q3', t: 'sc', k: 'A bolt minden hétfőn rendel, mindig annyit, hogy a készlet és az úton lévő áru együtt 80 rekesz legyen. Melyik készletezési modell ez?',
+    o: [['a', '(T, S)'], ['b', '(s, Q)'], ['c', '(s, S)'], ['d', '(T, Q)']] },
+  { id: 'q4', t: 'sc', k: 'A sörjátékban a vásárlói kereslet egyetlen egyszer nőtt 4-ről 8 rekeszre. Mi történik legvalószínűbben a malátagyár rendeléseivel?',
+    o: [['a', 'Késéssel, de beállnak 8 rekeszre'], ['b', 'A 8 többszörösére ugranak, majd összeomlanak'], ['c', 'Nem változnak, mert a nagykereskedő kisimítja a változást'], ['d', 'Egyenletesen, folyamatosan nőnek']] },
+  { id: 'q5', t: 'sc', k: 'Egy webshop előrejelzés alapján tart alkatrészkészletet, a laptopot viszont csak megrendelés után szereli össze. Hol van a nyomás (push) és a húzás (pull) határa?',
+    o: [['a', 'Az alkatrészgyártóknál'], ['b', 'Az alkatrészkészletnél'], ['c', 'A futárnál'], ['d', 'Sehol, a lánc teljesen húzásos']] },
+  { id: 'q6', t: 'mc', k: 'Melyek okai az ostorcsapás-hatásnak (bullwhip-hatás) Lee és társai szerint?',
+    o: [['a', 'Előrejelzés a közvetlen vevő rendeléseiből'], ['b', 'Ritka, nagy tételű (kötegelt) rendelés'], ['c', 'Akciók miatti előre vásárlás'], ['d', 'Hiány idején a rendelések arányában történő elosztás'], ['e', 'A bolti eladási adatok megosztása a lánccal'], ['f', 'Tartósan alacsony ár akciók helyett']] },
+  { id: 'q7', t: 'mc', k: 'Egy kisbolt 30 termékéből 6 adja a forgalmi érték 75%-át. Melyik állítás igaz?',
+    o: [['a', 'Ez a 6 termék A-tétel'], ['b', 'Ennél a 6 terméknél a legdrágább a hiány'], ['c', 'A C-tételeket ritkábban, nagyobb tételben érdemes rendelni'], ['d', 'A nagy darabszámban fogyó, olcsó termék biztosan A-tétel'], ['e', 'Az ABC-elemzés az eladott darabszámot veszi alapul']] },
+  { id: 'q8', t: 'mc', k: 'Aszály miatt a Duna vízállása hetekig alacsony. Mi következik ebből logikusan egy kukoricát hajón szállító láncban?',
+    o: [['a', 'A hajók csak részrakománnyal közlekednek, nő az egységköltség'], ['b', 'Az áru egy része vasútra vagy közútra terelődik'], ['c', 'A feldolgozó több biztonsági készletet tarthat'], ['d', 'A légi szállítás lesz a fő alternatíva'], ['e', 'A kukorica iránti kereslet csökken']] },
+  { id: 'q9', t: 'mc', k: 'Egy tejüzem a minősített nyerstejet stratégiai tételnek tekinti a Kraljic-mátrixban. Melyik állítás illik ehhez?',
+    o: [['a', 'Nagy a hatása a profitra'], ['b', 'Kevés az alternatív beszállító a körzetben'], ['c', 'Hosszú távú partnerség a jellemző beszerzési stratégia'], ['d', 'Bármikor helyettesíthető a piacról'], ['e', 'Versenyeztetéssel mindig a legolcsóbb beszállítót kell választani']] },
+  { id: 'q10', t: 'tf', k: 'Ha egy tejüzem minimalizálja a saját kiszállítási költségét, ezzel a lánc egészének költsége is biztosan csökken.' },
+  { id: 'q11', t: 'tf', k: 'Exponenciális simítással (α = 0,2) az előző előrejelzés 155 karton volt, a tényleges eladás 160 karton. Az új előrejelzés 156 karton.' },
+  { id: 'q12', t: 'tf', k: 'Egy áruházlánc 60 napos fizetési határidővel fizet a pékségnek, a kenyeret pedig egy nap alatt eladja. Ebben a helyzetben a pékség finanszírozza a kereskedőt.' },
+  { id: 'q13', t: 'pa', k: 'Párosítsd a helyzeteket a készletfajtákkal!',
+    l: [['l1', 'Karácsony előtt felhalmozott szaloncukor'], ['l2', 'A kamionon lévő, már megrendelt tej'], ['l3', 'Tartalék a vártnál nagyobb keresletre'], ['l4', 'Egy rendeléssel érkezett tétel, amely a következő szállításig fogy']],
+    r: [['r1', 'szezonális készlet'], ['r2', 'úton lévő készlet'], ['r3', 'biztonsági készlet'], ['r4', 'forgó készlet']] },
+  { id: 'q14', t: 'pa', k: 'Párosítsd a beszerzett tételeket a Kraljic-kategóriákkal!',
+    l: [['l1', 'Csomagolóanyag, sok beszállító, nagy volumen'], ['l2', 'Minősített alapanyag, kevés beszállító'], ['l3', 'Irodaszer'], ['l4', 'Olcsó, de csak egy gyártótól kapható speciális alkatrész']],
+    r: [['r1', 'tőkeáttételes'], ['r2', 'stratégiai'], ['r3', 'rutin'], ['r4', 'szűk keresztmetszet']] },
+  { id: 'q15', t: 'pa', k: 'Párosítsd a szállítási feladatokat a legésszerűbb szállítási móddal!',
+    l: [['l1', '5000 t kukorica a Duna mentén'], ['l2', 'Vágott rózsa Kenyából'], ['l3', 'Napi bolti utántöltés'], ['l4', 'Nagy tételű műtrágya belföldön, nagy távolságra']],
+    r: [['r1', 'belvízi'], ['r2', 'légi'], ['r3', 'közúti'], ['r4', 'vasúti']] }
+];
+var TIPUSNEV = { sc: 'Egy helyes válasz', mc: 'Több helyes válasz is lehet', tf: 'Igaz vagy hamis?', pa: 'Párosítás' };
+
+/* ===== segédek ===== */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function qsParam(n) { var m = new RegExp('[?&]' + n + '=([^&#]*)').exec(location.search); return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; }
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
+function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function kever(arr, r) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function ido(d) { return d.toLocaleString('hu-HU', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+
+var ALK = (qsParam('a') || CONFIG.alkalom).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40) || 'ELM-teszt';
+var SID = (qsParam('s') || CONFIG.scriptId).replace(/[^A-Za-z0-9_-]/g, '');
+var KULCS = 'elm-teszt-' + ALK;
+var S = lsGet(KULCS); // állapot
+var app = $('app'), timerT = null;
+
+function ment() { lsSet(KULCS, S); }
+
+/* ===== képernyők ===== */
+function start() {
+  app.innerHTML = '';
+  var c = el('div', 'card'); app.appendChild(c);
+  c.appendChild(el('h1', null, 'Online teszt'));
+  c.appendChild(el('p', 'muted', '15 kérdés a két órai anyagból (lánc és áramlások, készletgazdálkodás, sörjáték, szállítás, beszerzés). A logikus gondolkodásra épül, nem a bemagolt definíciókra.'));
+  var ul = el('ul');
+  ['1. forduló: kérdésenként ' + CONFIG.ido1 + ' másodperc. Ha lejár az idő, a teszt automatikusan továbblép. Visszalépni nem lehet.',
+   '2. forduló: ugyanazok a kérdések, kérdésenként ' + CONFIG.ido2 + ' másodperc. Látod a válaszodat, és ha akarod, megváltoztathatod.',
+   'Kérdéstípusok: egy helyes válasz, több helyes válasz, igaz vagy hamis, párosítás.',
+   'Többszörös választásnál a rossz jelölés pontot von le az adott kérdésen belül.',
+   'A teszt közben ne válts másik lapra vagy alkalmazásra, a rendszer ezt rögzíti. Az oldal újratöltése nem állítja meg az időt.',
+   'A végén töltsd le a válaszaidat, és küldd el e-mailben: ' + CONFIG.email].forEach(function (t) { ul.appendChild(el('li', null, t)); });
+  c.appendChild(ul);
+  var g = el('div'); g.style.display = 'grid'; g.style.gridTemplateColumns = '1fr 1fr'; g.style.gap = '.8rem';
+  var d1 = el('div'); d1.appendChild(el('label', null, 'Név')); var nev = el('input'); nev.autocomplete = 'name'; d1.appendChild(nev); g.appendChild(d1);
+  var d2 = el('div'); d2.appendChild(el('label', null, 'Neptun-kód')); var nep = el('input'); nep.maxLength = 6; nep.placeholder = 'ABC123'; nep.style.textTransform = 'uppercase'; d2.appendChild(nep); g.appendChild(d2);
+  c.appendChild(g);
+  var err = el('div', 'err'); c.appendChild(err);
+  var lab = el('div', 'lab'); var b = el('button', 'main', 'Teszt indítása'); lab.appendChild(b); c.appendChild(lab);
+  b.onclick = function () {
+    var n = nev.value.trim(), p = nep.value.trim().toUpperCase();
+    if (n.length < 3) { err.textContent = 'Add meg a teljes neved.'; return; }
+    if (!/^[A-Z0-9]{6}$/.test(p)) { err.textContent = 'A Neptun-kód 6 karakter (betű és szám).'; return; }
+    if (!confirm('Indulhat a teszt? Az első kérdésnél azonnal indul az idő.')) return;
+    var r = rng(hash(p + '|' + ALK));
+    var sorrend = kever(KERDESEK.map(function (q) { return q.id; }), r);
+    var opt = {};
+    KERDESEK.forEach(function (q) { if (q.o) opt[q.id] = kever(q.o.map(function (x) { return x[0]; }), r); if (q.r) opt[q.id] = kever(q.r.map(function (x) { return x[0]; }), r); });
+    S = { nev: n, neptun: p, sorrend: sorrend, opt: opt, v1: {}, v2: {}, fordulo: 1, idx: 0, hatar: 0, lapvaltas: 0, kezdes: new Date().toISOString(), vege: null, eredmeny: null, kod: '' };
+    ment(); kovetkezo(true);
+  };
+}
+
+function q(id) { for (var i = 0; i < KERDESEK.length; i++) if (KERDESEK[i].id === id) return KERDESEK[i]; }
+function ures(q) { return q.t === 'mc' ? [] : q.t === 'pa' ? {} : ''; }
+function masol(v) { return JSON.parse(JSON.stringify(v)); }
+
+function kovetkezo(uj) {
+  // uj: új kérdés indul (új határidő); különben folytatás a meglévő határidővel
+  if (S.idx >= S.sorrend.length) {
+    if (S.fordulo === 1) { S.fordulo = 1.5; ment(); return koztes(); }
+    S.fordulo = 3; S.vege = new Date().toISOString(); ment(); return bekuld();
+  }
+  if (uj) { S.hatar = Date.now() + (S.fordulo === 1 ? CONFIG.ido1 : CONFIG.ido2) * 1000; ment(); }
+  kerdesRajz();
+}
+
+function koztes() {
+  app.innerHTML = '';
+  var c = el('div', 'card'); app.appendChild(c);
+  c.appendChild(el('h1', null, 'Vége az 1. fordulónak'));
+  c.appendChild(el('p', null, 'Most újra végigmész ugyanazokon a kérdéseken, ugyanabban a sorrendben. Kérdésenként ' + CONFIG.ido2 + ' másodperced van. Látod az 1. fordulóban adott válaszodat, és ha akarod, megváltoztathatod. Ha nem nyúlsz hozzá, az marad.'));
+  var lab = el('div', 'lab'); var b = el('button', 'main', '2. forduló indítása'); lab.appendChild(b); c.appendChild(lab);
+  b.onclick = function () { S.fordulo = 2; S.idx = 0; S.v2 = masol(S.v1); ment(); kovetkezo(true); };
+}
+
+function kerdesRajz() {
+  clearInterval(timerT);
+  var id = S.sorrend[S.idx], Q = q(id), r2 = S.fordulo === 2;
+  $('fejNev').textContent = S.nev + ' · ' + S.neptun;
+  var V = r2 ? S.v2 : S.v1;
+  if (V[id] === undefined) V[id] = ures(Q);
+  var teljes = (r2 ? CONFIG.ido2 : CONFIG.ido1) * 1000;
+  app.innerHTML = '';
+  var c = el('div', 'card'); app.appendChild(c);
+  var fej = el('div', 'fej');
+  fej.appendChild(el('span', 'pill' + (r2 ? ' r2' : ''), (r2 ? '2. forduló' : '1. forduló')));
+  fej.appendChild(el('span', 'muted small', (S.idx + 1) + ' / ' + S.sorrend.length));
+  fej.appendChild(el('span', 'sp'));
+  var it = el('span', 'ido'); fej.appendChild(it); c.appendChild(fej);
+  var tb = el('div', 'timebar'); var ti = el('i'); tb.appendChild(ti); c.appendChild(tb);
+  if (r2) c.appendChild(el('div', 'elozo', 'Az 1. fordulóban adott válaszod ki van jelölve. Változtathatsz rajta.'));
+  c.appendChild(el('div', 'kerdes', Q.k));
+  c.appendChild(el('div', 'utasitas', TIPUSNEV[Q.t]));
+  var box = el('div'); c.appendChild(box);
+  function valt() { ment(); }
+
+  if (Q.t === 'sc' || Q.t === 'mc') {
+    S.opt[id].forEach(function (oid) {
+      var txt = Q.o.filter(function (x) { return x[0] === oid; })[0][1];
+      var o = el('div', 'opt ' + Q.t); o.setAttribute('role', Q.t === 'sc' ? 'radio' : 'checkbox'); o.tabIndex = 0;
+      o.appendChild(el('span', 'jel')); o.appendChild(el('span', null, txt));
+      function frissit() { var sel = Q.t === 'sc' ? V[id] === oid : V[id].indexOf(oid) >= 0; o.classList.toggle('sel', sel); o.setAttribute('aria-checked', sel); }
+      o.onclick = function () {
+        if (Q.t === 'sc') V[id] = oid; else { var i = V[id].indexOf(oid); if (i >= 0) V[id].splice(i, 1); else V[id].push(oid); }
+        Array.prototype.forEach.call(box.children, function (x) { x._f && x._f(); }); valt();
+      };
+      o.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); o.onclick(); } };
+      o._f = frissit; frissit(); box.appendChild(o);
+    });
+  } else if (Q.t === 'tf') {
+    var row = el('div', 'tfrow'); box.appendChild(row);
+    [['i', 'Igaz'], ['h', 'Hamis']].forEach(function (x) {
+      var o = el('div', 'opt sc'); o.tabIndex = 0; o.appendChild(el('span', 'jel')); o.appendChild(el('span', null, x[1]));
+      o._f = function () { o.classList.toggle('sel', V[id] === x[0]); };
+      o.onclick = function () { V[id] = x[0]; Array.prototype.forEach.call(row.children, function (y) { y._f(); }); valt(); };
+      o.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); o.onclick(); } };
+      o._f(); row.appendChild(o);
+    });
+  } else if (Q.t === 'pa') {
+    var g = el('div', 'par'); box.appendChild(g);
+    Q.l.forEach(function (L) {
+      g.appendChild(el('div', 'bal', L[1]));
+      var s = el('select'); var o0 = el('option', null, 'Válassz…'); o0.value = ''; s.appendChild(o0);
+      S.opt[id].forEach(function (rid) { var t = Q.r.filter(function (x) { return x[0] === rid; })[0][1]; var o = el('option', null, t); o.value = rid; s.appendChild(o); });
+      s.value = V[id][L[0]] || '';
+      s.onchange = function () { if (s.value) V[id][L[0]] = s.value; else delete V[id][L[0]]; valt(); };
+      g.appendChild(s);
+    });
+  }
+  var lab = el('div', 'lab');
+  var b = el('button', 'main', S.idx + 1 < S.sorrend.length ? 'Tovább' : (r2 ? 'Befejezés' : '1. forduló vége'));
+  lab.appendChild(b); c.appendChild(lab);
+  var lezarva = false;
+  function tovabb() { if (lezarva) return; lezarva = true; clearInterval(timerT); ment(); S.idx++; ment(); kovetkezo(true); }
+  b.onclick = tovabb;
+  function tick() {
+    var m = S.hatar - Date.now();
+    if (m <= 0) { it.textContent = '0'; ti.style.width = '0'; return tovabb(); }
+    var mp = Math.ceil(m / 1000); it.textContent = mp;
+    ti.style.width = Math.max(0, 100 * m / teljes) + '%';
+    var vesz = mp <= 5; it.classList.toggle('vesz', vesz); tb.classList.toggle('vesz', vesz);
+  }
+  tick(); timerT = setInterval(tick, 200);
+}
+
+/* ===== válaszok szövegesen (letöltéshez és a táblázathoz) ===== */
+function valaszSzoveg(Q, v) {
+  if (v === undefined || v === '' || (Array.isArray(v) && !v.length) || (Q.t === 'pa' && !Object.keys(v).length)) return '(nincs válasz)';
+  if (Q.t === 'sc') return Q.o.filter(function (x) { return x[0] === v; })[0][1];
+  if (Q.t === 'mc') return Q.o.filter(function (x) { return v.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; }).join('; ');
+  if (Q.t === 'tf') return v === 'i' ? 'Igaz' : 'Hamis';
+  return Q.l.map(function (L) { var r = Q.r.filter(function (x) { return x[0] === v[L[0]]; })[0]; return L[1] + ' → ' + (r ? r[1] : '?'); }).join('; ');
+}
+function ellenorzoKod() {
+  var s = S.neptun + '|' + ALK + '|' + JSON.stringify(KERDESEK.map(function (Q) { return [Q.id, S.v1[Q.id], S.v2[Q.id]]; })) + '|' + S.vege;
+  return hash(s).toString(36).toUpperCase().slice(0, 7);
+}
+
+/* ===== beküldés ===== */
+function bekuld() {
+  clearInterval(timerT);
+  if (!S.kod) { S.kod = ellenorzoKod(); ment(); }
+  vegKepernyo('kuldes');
+  var szoveg = {}, sz1 = {};
+  KERDESEK.forEach(function (Q) { szoveg[Q.id] = valaszSzoveg(Q, S.v2[Q.id]); sz1[Q.id] = valaszSzoveg(Q, S.v1[Q.id]); });
+  var adat = { api: 'teszt', a: ALK, verzio: VERZIO, nev: S.nev, neptun: S.neptun, v1: S.v1, v2: S.v2, sz1: sz1, sz2: szoveg,
+    sorrend: S.sorrend, lapvaltas: S.lapvaltas, kezdes: S.kezdes, vege: S.vege, kod: S.kod };
+  fetch('https://script.google.com/macros/s/' + SID + '/exec', { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(adat) })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (j) { if (!j || !j.ok) throw new Error((j && j.hiba) || 'ismeretlen hiba'); S.eredmeny = { pont: j.pont, max: j.max, ido: j.ido }; ment(); vegKepernyo('ok'); })
+    .catch(function (e) { vegKepernyo('hiba', e.message); });
+}
+
+function letoltes() {
+  var o = [];
+  o.push('ELLÁTÁSILÁNC MENEDZSMENT ALAPJAI: ONLINE TESZT');
+  o.push('Név: ' + S.nev); o.push('Neptun-kód: ' + S.neptun); o.push('Alkalom: ' + ALK);
+  o.push('Kezdés: ' + ido(new Date(S.kezdes))); o.push('Befejezés: ' + ido(new Date(S.vege)));
+  o.push('Ellenőrző kód: ' + S.kod);
+  if (S.eredmeny) o.push('Pontszám: ' + String(S.eredmeny.pont).replace('.', ',') + ' / ' + S.eredmeny.max);
+  o.push('Lapváltások a teszt alatt: ' + S.lapvaltas); o.push('');
+  S.sorrend.forEach(function (id, i) {
+    var Q = q(id);
+    o.push((i + 1) + '. ' + Q.k);
+    o.push('   1. forduló: ' + valaszSzoveg(Q, S.v1[id]));
+    o.push('   Végleges:   ' + valaszSzoveg(Q, S.v2[id]));
+    o.push('');
+  });
+  var b = new Blob([o.join('\r\n')], { type: 'text/plain;charset=utf-8' }), a = el('a');
+  a.href = URL.createObjectURL(b); a.download = 'ELM_teszt_' + S.neptun + '.txt';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function level() {
+  var targy = 'ELM teszt, ' + S.neptun + ', ' + S.nev;
+  var torzs = 'Kedves Tanár Úr!\n\nMellékelem az online teszt válaszait.\n\nNév: ' + S.nev + '\nNeptun-kód: ' + S.neptun + '\nEllenőrző kód: ' + S.kod + '\n\nÜdvözlettel:\n' + S.nev;
+  location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(targy) + '&body=' + encodeURIComponent(torzs);
+}
+
+function vegKepernyo(allapot, hiba) {
+  app.innerHTML = '';
+  var c = el('div', 'card'); app.appendChild(c);
+  c.appendChild(el('h1', null, 'A teszt véget ért'));
+  if (allapot === 'kuldes') c.appendChild(el('div', 'warnbox', 'A válaszok mentése folyamatban…'));
+  if (allapot === 'hiba') {
+    c.appendChild(el('div', 'errbox', 'A válaszokat nem sikerült elküldeni a táblázatba (' + hiba + '). Ne aggódj: a válaszaid megvannak, próbáld újra, és mindenképp töltsd le és küldd el e-mailben is.'));
+    var u = el('button', null, 'Újraküldés'); u.onclick = bekuld; c.appendChild(u);
+  }
+  if (allapot === 'ok' || S.eredmeny) {
+    c.appendChild(el('div', 'okbox', 'A válaszaidat rögzítettük' + (S.eredmeny && S.eredmeny.ido ? ' (' + S.eredmeny.ido + ')' : '') + '.'));
+    if (S.eredmeny) { c.appendChild(el('div', 'muted', 'Pontszámod')); c.appendChild(el('div', 'nagy', String(S.eredmeny.pont).replace('.', ',') + ' / ' + S.eredmeny.max)); }
+  }
+  var p = el('p'); p.appendChild(document.createTextNode('Ellenőrző kód: ')); p.appendChild(el('span', 'kod', S.kod)); c.appendChild(p);
+  c.appendChild(el('h2', null, 'Még két lépés van hátra'));
+  var l1 = el('div', 'lepes'); l1.appendChild(el('span', 'n', '1')); var d1 = el('div'); d1.appendChild(el('div', null, 'Töltsd le a válaszaidat egy fájlba.')); var b1 = el('button', 'main', 'Válaszok letöltése'); b1.style.marginTop = '.3rem'; b1.onclick = letoltes; d1.appendChild(b1); l1.appendChild(d1); c.appendChild(l1);
+  var l2 = el('div', 'lepes'); l2.appendChild(el('span', 'n', '2')); var d2 = el('div');
+  d2.appendChild(el('div', null, 'Küldd el a letöltött fájlt (ELM_teszt_' + S.neptun + '.txt) e-mailben a ' + CONFIG.email + ' címre. A gomb megnyitja a levelezőt kitöltött címmel és tárggyal, a fájlt neked kell csatolnod.'));
+  var b2 = el('button', null, 'E-mail megnyitása'); b2.style.marginTop = '.3rem'; b2.onclick = level; d2.appendChild(b2); l2.appendChild(d2); c.appendChild(l2);
+  c.appendChild(el('p', 'small muted', 'Ha a gomb nem nyit meg levelezőt, írj új levelet a ' + CONFIG.email + ' címre, tárgy: ELM teszt, ' + S.neptun + ', és csatold a fájlt.'));
+}
+
+/* ===== lapváltás figyelése ===== */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden && S && (S.fordulo === 1 || S.fordulo === 2)) { S.lapvaltas++; ment(); }
+});
+window.addEventListener('beforeunload', function (e) { if (S && (S.fordulo === 1 || S.fordulo === 2)) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('contextmenu', function (e) { if (S && (S.fordulo === 1 || S.fordulo === 2)) e.preventDefault(); });
+
+/* ===== indulás ===== */
+function indul() {
+  if (S) $('fejNev').textContent = S.nev + ' · ' + S.neptun;
+  if (!S) return start();
+  if (S.fordulo === 1 || S.fordulo === 2) {
+    // újratöltés: ha közben lejárt az idő, a következő kérdésre lép
+    while (S.idx < S.sorrend.length && Date.now() > S.hatar) {
+      S.idx++;
+      if (S.idx < S.sorrend.length) S.hatar += (S.fordulo === 1 ? CONFIG.ido1 : CONFIG.ido2) * 1000;
+    }
+    ment(); return kovetkezo(false);
+  }
+  if (S.fordulo === 1.5) return koztes();
+  if (S.eredmeny) return vegKepernyo('ok');
+  return bekuld();
+}
+var regiStart = start; start = function () { $('fejNev').textContent = ''; regiStart(); };
+indul();
+})();
+</script>
+</body>
+</html>

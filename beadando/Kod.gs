@@ -13,12 +13,14 @@
  *    Másold át a "KUTATÁSI BEADANDÓ" és az "ÖNÁLLÓ" jelölés közötti részt a meglévő
  *    Kod.gs-be, és a meglévő doPost elejére írd be:
  *        if (adat.api === 'kutatas') return kutatasValasz_(kutatasKezel_(adat));
+ *        if (adat.api === 'teszt') return kutatasValasz_(tesztKezel_(adat));
  *    Utána készíts új telepítési verziót (Telepítés > Telepítések kezelése > Szerkesztés > Új verzió).
  *
  * Lapok:
  *   "Kutatas"          hallgatónként egy sor, az utolsó beadott változat
  *   "Kutatas_forrasok" minden forrás külön sorban (URL-lel, típussal, értékeléssel)
  *   "Kutatas_naplo"    minden beadás időrendben
+ *   "Teszt"            az online teszt (teszt/ oldal) minden kitöltése, pontozva
  */
 
 // Határidő ISO formátumban, pl. '2026-12-18T23:59:00+01:00'. Üresen nincs korlát.
@@ -151,16 +153,106 @@ function kutatasValasz_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+
+/* ================= ONLINE TESZT ================= */
+// Megoldókulcs: csak itt, a szerveren van, a hallgatói oldalon nem látszik.
+var TESZT_KULCS = {
+  q1: { t: 'sc', m: 'b' }, q2: { t: 'sc', m: 'c' }, q3: { t: 'sc', m: 'a' }, q4: { t: 'sc', m: 'b' }, q5: { t: 'sc', m: 'b' },
+  q6: { t: 'mc', m: ['a', 'b', 'c', 'd'], n: 6 }, q7: { t: 'mc', m: ['a', 'b', 'c'], n: 5 },
+  q8: { t: 'mc', m: ['a', 'b', 'c'], n: 5 }, q9: { t: 'mc', m: ['a', 'b', 'c'], n: 5 },
+  q10: { t: 'tf', m: 'h' }, q11: { t: 'tf', m: 'i' }, q12: { t: 'tf', m: 'i' },
+  q13: { t: 'pa', m: { l1: 'r1', l2: 'r2', l3: 'r3', l4: 'r4' } },
+  q14: { t: 'pa', m: { l1: 'r1', l2: 'r2', l3: 'r3', l4: 'r4' } },
+  q15: { t: 'pa', m: { l1: 'r1', l2: 'r2', l3: 'r3', l4: 'r4' } }
+};
+var TESZT_SORREND = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15'];
+
+// Pontozás: egyszeres választás és igaz/hamis 1 pont; többszörös választás (helyes jelölések - hibás jelölések) / helyes válaszok száma, legalább 0;
+// párosítás: helyes párok aránya. Minden kérdés legfeljebb 1 pont.
+function tesztPont_(k, v) {
+  if (v === undefined || v === null) return 0;
+  if (k.t === 'sc' || k.t === 'tf') return v === k.m ? 1 : 0;
+  if (k.t === 'mc') {
+    if (!Array.isArray(v)) return 0;
+    var jo = 0, rossz = 0, latott = {};
+    v.forEach(function (x) { if (latott[x]) return; latott[x] = 1; if (k.m.indexOf(x) >= 0) jo++; else rossz++; });
+    return Math.max(0, Math.round((jo - rossz) / k.m.length * 100) / 100);
+  }
+  if (k.t === 'pa') {
+    if (typeof v !== 'object') return 0;
+    var db = 0, ossz = Object.keys(k.m).length;
+    Object.keys(k.m).forEach(function (l) { if (v[l] === k.m[l]) db++; });
+    return Math.round(db / ossz * 100) / 100;
+  }
+  return 0;
+}
+
+var TESZT_FEJLEC = (function () {
+  var f = ['Időbélyeg', 'Alkalom', 'Név', 'Neptun', 'Próbálkozás', 'Pont', 'Max', 'Pont (1. forduló szerint)', 'Változtatások a 2. fordulóban',
+    'Lapváltások', 'Kezdés', 'Befejezés', 'Ellenőrző kód'];
+  TESZT_SORREND.forEach(function (id, i) { var n = i + 1; f.push(n + '. válasz', n + '. pont', n + '. (1. forduló)'); });
+  return f.concat(['Megjegyzés (oktató)', 'Teljes adat (JSON)']);
+})();
+
+function tesztKezel_(be) {
+  var alk = String(be.a || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  var neptun = String(be.neptun || '').toUpperCase();
+  if (!alk) return { ok: false, hiba: 'hiányzik az alkalomkód' };
+  if (!/^[A-Z0-9]{6}$/.test(neptun)) return { ok: false, hiba: 'érvénytelen Neptun-kód' };
+  var nev = kt_(be.nev, 120);
+  if (!nev) return { ok: false, hiba: 'hiányzik a név' };
+  var v1 = be.v1 || {}, v2 = be.v2 || {}, sz1 = be.sz1 || {}, sz2 = be.sz2 || {};
+
+  var pont = 0, pont1 = 0, valt = 0, o = {};
+  TESZT_SORREND.forEach(function (id, i) {
+    var k = TESZT_KULCS[id], p2 = tesztPont_(k, v2[id]), p1 = tesztPont_(k, v1[id]);
+    pont += p2; pont1 += p1;
+    if (JSON.stringify(normal_(v1[id])) !== JSON.stringify(normal_(v2[id]))) valt++;
+    var n = i + 1;
+    o[n + '. válasz'] = kt_(sz2[id], 600); o[n + '. pont'] = p2; o[n + '. (1. forduló)'] = kt_(sz1[id], 600);
+  });
+  pont = Math.round(pont * 100) / 100; pont1 = Math.round(pont1 * 100) / 100;
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var lap = klap_(ss, 'Teszt', TESZT_FEJLEC);
+    var probalkozas = 1, n = lap.getLastRow();
+    if (n > 1) {
+      var kulcs = lap.getRange(2, 2, n - 1, 3).getValues();
+      kulcs.forEach(function (r) { if (String(r[0]) === alk && String(r[2]).toUpperCase() === neptun) probalkozas++; });
+    }
+    var most = new Date();
+    o['Időbélyeg'] = most; o['Alkalom'] = alk; o['Név'] = nev; o['Neptun'] = neptun; o['Próbálkozás'] = probalkozas;
+    o['Pont'] = pont; o['Max'] = TESZT_SORREND.length; o['Pont (1. forduló szerint)'] = pont1; o['Változtatások a 2. fordulóban'] = valt;
+    o['Lapváltások'] = Number(be.lapvaltas) || 0; o['Kezdés'] = kt_(be.kezdes, 40); o['Befejezés'] = kt_(be.vege, 40);
+    o['Ellenőrző kód'] = kt_(be.kod, 20);
+    var json = JSON.stringify({ v1: v1, v2: v2, sorrend: be.sorrend, verzio: be.verzio });
+    o['Teljes adat (JSON)'] = json.length > 49000 ? json.slice(0, 49000) : json;
+    lap.appendRow(TESZT_FEJLEC.map(function (h) { return o[h] === undefined ? '' : o[h]; }));
+    return { ok: true, pont: pont, max: TESZT_SORREND.length, ido: Utilities.formatDate(most, 'Europe/Budapest', 'yyyy.MM.dd. HH:mm') };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function normal_(v) {
+  if (Array.isArray(v)) return v.slice().sort();
+  if (v && typeof v === 'object') { var r = {}; Object.keys(v).sort().forEach(function (k) { r[k] = v[k]; }); return r; }
+  return v === undefined ? '' : v;
+}
+
 /* ===== ÖNÁLLÓ webalkalmazás (A mód): a B módban ezt a részt ne másold át ===== */
 function doPost(e) {
   try {
     var adat = JSON.parse(e.postData.contents);
     if (adat.api === 'kutatas') return kutatasValasz_(kutatasKezel_(adat));
+    if (adat.api === 'teszt') return kutatasValasz_(tesztKezel_(adat));
     return kutatasValasz_({ ok: false, hiba: 'ismeretlen kérés' });
   } catch (err) {
     return kutatasValasz_({ ok: false, hiba: String(err && err.message || err) });
   }
 }
 function doGet() {
-  return kutatasValasz_({ ok: true, uzenet: 'Kutatási beadandó fogadó, működik.', verzio: 'kutatas-v1', hatarido: KUTATAS_HATARIDO });
+  return kutatasValasz_({ ok: true, uzenet: 'Kutatási beadandó és teszt fogadó, működik.', verzio: 'kutatas-teszt-v1', hatarido: KUTATAS_HATARIDO });
 }
