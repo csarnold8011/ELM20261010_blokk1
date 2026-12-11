@@ -20,7 +20,7 @@ Ha a blokk órai táblázatába szeretnéd, a `Kod.gs` fejlécében a B módot t
 
 ## Online teszt (`teszt/`)
 
-15 kérdés (egyszeres és többszörös választás, igaz/hamis, párosítás) a blokk két órai anyagából. 1. forduló: 30 mp/kérdés, 2. forduló: 20 mp/kérdés a válasz módosítására. A kérdések és a válaszlehetőségek sorrendje Neptun-kódonként keveredik.
+15 kérdés (egyszeres és többszörös választás, igaz/hamis, párosítás) a blokk két órai anyagából. 1. forduló: 60 mp/kérdés, 2. forduló: 30 mp/kérdés a válasz módosítására. A kérdések és a válaszlehetőségek sorrendje Neptun-kódonként keveredik.
 
 - Hallgatói link: `https://csarnold8011.github.io/ELM20261010_blokk1/teszt/` (csoportkód: `?a=KÓD`, alapértelmezés `ELM-teszt`)
 - A megoldókulcs és a pontozás a `beadando/Kod.gs`-ben van (`TESZT_KULCS`), az oldalon nem látszik.
